@@ -8,6 +8,7 @@ from langchain.agents import create_tool_calling_agent, AgentExecutor
 from tools import search_tool, wiki_tool, save_tool
 
 from openai import OpenAI
+import base64
 
 bot = OpenAI()
 
@@ -17,13 +18,19 @@ result = bot.images.generate(
     size="1024x1024"
 )
 
-image_base64 = result.data[0].b64_json
+result = bot.images.generate(
+    model = "gpt-image-1.5",
+    prompt = prompt,
+    size = "1024x1024",
+    quality = "medium"
+)
 
-import base64
+image_base64 = base64.b64decode(result.data[0].b64_json)
 
 with open("sunflower.png", "wb") as f:
-    f.write(base64.b64decode(image_base64))
+    f.write(image_base64)
 
+return "generated_image.png"
 load_dotenv()
 
 pipe
